@@ -1,8 +1,12 @@
 import { useState, type SyntheticEvent } from 'react'
+import { type Person } from './Person';
 import "./Test.css"
 
 export default function Test() {
-	const [names, setNames] = useState(["Aaditya", "Amadeus", "Faizaan", "Kshitij", "Kyle", "Roshan", "Tejas", "Ya-Wei"]);
+	const initNames = ["Aaditya", "Amadeus", "Faizaan", "Kshitij", "Kyle", "Roshan", "Tejas", "Ya-Wei"];
+	const [players, setPlayers] = useState<Person[]>(
+		initNames.map(name => ({ id: crypto.randomUUID(), name: name }))
+	);
 	const [currIdx, setCurrIdx] = useState(0);
 	const [newName, setNewName] = useState("");
 
@@ -15,14 +19,12 @@ export default function Test() {
 		const name = newName.trim();
 		if (!name) return;
 
-		setNames([...names, name]);
+		setPlayers([...players, {id: crypto.randomUUID(), name: name}]);
 		setNewName("");
 	}
 
-	const listItems = names.map(person =>
-		<li key={`${person}-${Math.floor(Date.now() / 1000)}`}>
-			<p>{person}</p>
-		</li>
+	const listItems = players.map(person =>
+		<li key={person.id}>{person.name}</li>
 	);
 
 	const team1 = listItems.filter((_, idx) => idx % 2 === 0);
@@ -54,10 +56,10 @@ export default function Test() {
 
 	return (
 		<>
-			<h1>It is {names[currIdx]}'s turn.</h1>
+			<h1>It is {players[currIdx].name}'s turn.</h1>
 
 			<input type="button" value="Next player"
-			onClick={(_) => setCurrIdx((currIdx + 1) % names.length)} />
+			onClick={(_) => setCurrIdx((currIdx + 1) % players.length)} />
 
 			<form onSubmit={addName}>
 				<input type="text" id="nameTextBox" value={newName}
@@ -72,7 +74,7 @@ export default function Test() {
 						{colourOptions}
 					</select>
 
-					<ul>{team1}</ul>
+					<ol>{team1}</ol>
 				</div>
 				<div className="column">
 					<select id="team2-dropdown" value={team2Colour}
@@ -80,7 +82,7 @@ export default function Test() {
 						{colourOptions}
 					</select>
 
-					<ul>{team2}</ul>
+					<ol>{team2}</ol>
 				</div>
 			</div>
 		</>
